@@ -47,6 +47,7 @@ let parents = match bfs(&maze, &start, &end) {
         continue;
     }
 };
+    print_maze(&maze, &path);
     print_result(&path, moves.as_str());
     
         if !ask_again() {
@@ -346,6 +347,44 @@ fn path_to_moves(path: &[Position]) -> Option<String> {
 
     Some(moves)
 }
+
+fn print_maze(maze: &Maze, path: &[Position]) {
+    println!("\nMaze:");
+
+    for row in &maze.cells {
+        for cell in row {
+            let is_path = path.iter().any(|position| {
+                position.row == cell.position.row
+                    && position.col == cell.position.col
+            });
+
+            let symbol = match cell.value {
+                CellType::Start => 'S',
+                CellType::End => 'E',
+                CellType::Wall => '#',
+                CellType::Empty => {
+                    if is_path {
+                        '*'
+                    } else {
+                        '.'
+                    }
+                }
+            };
+
+            print!("{} ", symbol);
+        }
+
+        println!();
+    }
+
+    println!("\nLegend:");
+    println!("S = Start");
+    println!("E = End");
+    println!("# = Wall");
+    println!(". = Empty");
+    println!("* = Solved path");
+}
+
 fn print_result(path: &[Position], moves: &str) {
     println!("Maze solved!");
     println!("Path: {}", moves);
